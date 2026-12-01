@@ -121,3 +121,45 @@ class Solution {
         return count;
     }
 };
+
+
+// using dfs traversaL
+
+class Solution {
+  public:
+    void dfs(int row, int col, vector<vector<char>>& grid, vector<vector<int>>& visit){
+        visit[row][col] = 1;
+        int n = grid.size();
+        int m = grid[0].size();
+        
+        for(int i = -1; i<= 1; i++){
+            for(int j = -1; j<= 1; j++){
+                int r = row + i;
+                int c = col + j;
+                
+                if(r >= 0 && r < n && c >= 0 && c < m && grid[r][c] == 'L' && !visit[r][c]){
+                    dfs(r, c, grid, visit);
+                }
+            }
+        }
+    }
+    
+    int countIslands(vector<vector<char>>& grid) {
+        int n = grid.size();
+        int m = grid[0].size();
+        
+        vector<vector<int>> visit(n, vector<int>(m, 0));
+        
+        int count = 0;
+        
+        for(int i = 0; i< n; i++){
+            for(int j = 0; j< m; j++){
+                if(!visit[i][j] && grid[i][j] == 'L'){
+                    dfs(i, j, grid, visit);
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+};
