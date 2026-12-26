@@ -4,7 +4,12 @@
 
 // Note: You can only move either down or right at any point in time.
 
-//   Input: grid = [[1,3,1],[1,5,1],[4,2,1]]
+ 
+
+// Example 1:
+
+
+// Input: grid = [[1,3,1],[1,5,1],[4,2,1]]
 // Output: 7
 // Explanation: Because the path 1 → 3 → 1 → 1 → 1 minimizes the sum.
 // Example 2:
@@ -12,15 +17,16 @@
 // Input: grid = [[1,2,3],[4,5,6]]
 // Output: 12
 
-// ******Normal recursion code *********
+
 class Solution {
 public:
-    long long solve(int i, int j, vector<vector<int>> &arr){
-        if(i == 0 && j == 0) return arr[i][j];
-        if(i < 0 || j < 0) return INT_MAX;
+    int helper(int i, int j, vector<vector<int>>& grid){
+        if(i == 0 && j == 0) return grid[0][0];
+        if(i < 0 || j< 0) return 1e6;
+        // since constraint say grid highest value will be 200.
 
-        long long up = arr[i][j] + solve(i-1, j, arr);
-        long long left = arr[i][j] + solve(i, j-1, arr);
+        int up = grid[i][j] + helper(i-1, j, grid);
+        int left = grid[i][j] + helper(i, j-1, grid);
 
         return min(up, left);
     }
@@ -29,20 +35,23 @@ public:
         int n = grid.size();
         int m = grid[0].size();
 
-        return solve(n-1, m-1, grid);
+        return helper(n-1, m-1, grid);
     }
 };
 
-// memorization code *********
+
+
+// Memorization: 
 class Solution {
 public:
-    long long solve(int i, int j, vector<vector<int>> &arr, vector<vector<int>> &dp){
-        if(i == 0 && j == 0) return arr[i][j];
-        if(i < 0 || j < 0) return INT_MAX;
+    int helper(int i, int j, vector<vector<int>>& grid, vector<vector<int>>& dp){
+        if(i == 0 && j == 0) return grid[0][0];
+        if(i < 0 || j< 0) return 1e6;
+        // since constraint say grid highest value will be 200.
         if(dp[i][j] != -1) return dp[i][j];
 
-        long long up = arr[i][j] + solve(i-1, j, arr, dp);
-        long long left = arr[i][j] + solve(i, j-1, arr, dp);
+        int up = grid[i][j] + helper(i-1, j, grid, dp);
+        int left = grid[i][j] + helper(i, j-1, grid, dp);
 
         dp[i][j] = min(up, left);
         return min(up, left);
@@ -53,31 +62,37 @@ public:
         int m = grid[0].size();
         vector<vector<int>> dp(n, vector<int>(m, -1));
 
-        return solve(n-1, m-1, grid, dp);
+        return helper(n-1, m-1, grid, dp);
     }
 };
 
-// tabulation*****
 
+// Tabulation:
 class Solution {
 public:
     int minPathSum(vector<vector<int>>& grid) {
         int n = grid.size();
         int m = grid[0].size();
+        vector<vector<int>> dp(n, vector<int>(m, 0));
 
-        vector<vector<int>> dp(n, vector<int> (m, 0));
+        dp[0][0] = grid[0][0];
 
         for(int i = 0; i< n; i++){
             for(int j = 0; j< m; j++){
-                if(i == 0 && j== 0){
-                    dp[i][j] = grid[0][0];
-                }
-                else{
-                    int up = i-1 >= 0? grid[i][j] + dp[i-1][j] : (INT_MAX)/2;
-                    int left = j-1 >= 0? grid[i][j] + dp[i][j-1] : (INT_MAX)/2;
+                if(i == 0 && j == 0) continue;
 
-                    dp[i][j] = min(up, left);
+                int up = INT_MAX;
+                int left = INT_MAX;
+
+                if(i > 0){
+                    up = grid[i][j] + dp[i-1][j];
                 }
+
+                if(j > 0){
+                    left = grid[i][j] + dp[i][j-1];
+                }
+
+                dp[i][j] = min(up, left);
             }
         }
 
@@ -85,28 +100,38 @@ public:
     }
 };
 
-// *****more optimize******
+
+// more optimize
 class Solution {
 public:
     int minPathSum(vector<vector<int>>& grid) {
         int n = grid.size();
         int m = grid[0].size();
-
         vector<int> prev(m, 0);
+
 
         for(int i = 0; i< n; i++){
             vector<int> temp(m, 0);
             for(int j = 0; j< m; j++){
-                if(i == 0 && j== 0){
-                    temp[j] = grid[0][0];
+                if(i == 0 && j == 0){
+                    temp[j] = grid[i][j];
+                    continue;
                 }
-                else{
-                    int up = i-1 >= 0? grid[i][j] + prev[j] : (INT_MAX)/2;
-                    int left = j-1 >= 0? grid[i][j] + temp[j-1] : (INT_MAX)/2;
 
-                    temp[j] = min(up, left);
+                int up = INT_MAX;
+                int left = INT_MAX;
+
+                if(i > 0){
+                    up = grid[i][j] + prev[j];
                 }
+
+                if(j > 0){
+                    left = grid[i][j] + temp[j-1];
+                }
+
+                temp[j] = min(left, up);
             }
+
             prev = temp;
         }
 

@@ -9,75 +9,107 @@
 // the answer 20 as the frog can jump from 1st stair to 2nd stair (|20-10| = 10 energy lost) and then a jump from 2nd stair to
 // last stair (|10-20| = 10 energy lost). So, the total energy lost is 20.
 
-#include <bits/stdc++.h> 
 
-int solve(int idx , vector<int> &memo, vector<int> &heights){
-    if(idx == 0){
-        return 0;
+
+class Solution {
+  public:
+    int helper(int idx, vector<int>& height){
+        if(idx == 0) return 0;
+        
+        int left = abs(height[idx] - height[idx-1]) + helper(idx-1, height);
+        int right = INT_MAX;
+        
+        if(idx > 1){
+            right = abs(height[idx] - height[idx-2]) + helper(idx-2, height);
+        }
+        
+        return min(left, right);
     }
-    if(memo[idx] != -1) return memo[idx];
-
-    int left = solve(idx-1, memo, heights) + abs(heights[idx] - heights[idx-1]);
-    int right = INT_MAX;
-    if(idx > 1){
-        right = solve(idx - 2, memo, heights) + abs(heights[idx] - heights[idx-2]);
-    }
-    memo[idx] = min(left, right);
-    return memo[idx];
-}
-
-int frogJump(int n, vector<int> &heights)
-{
-    vector<int> memo(n+1, -1);
-    return solve(n-1, memo, heights);
-}
-
-// this will take an extra space complexity o(n)
-
-// *******tabulization form**********
-
-#include <bits/stdc++.h> 
-
-int frogJump(int n, vector<int> &heights)
-{
-    if(n == 0) return 0;
     
-    vector<int> memo(n+1, -1);
-    memo[0] = 0;
-
-
-    for(int i = 1; i< n; i++){
-        int left = memo[i-1] + abs(heights[i] - heights[i-1]);
-        int right = INT_MAX;
-
-        if(i > 1){
-            right = memo[i-2] + abs(heights[i] - heights[i-2]);
-        }
-        memo[i] = min(left, right);
+    int minCost(vector<int>& height) {
+        int n = height.size();
+        
+        return helper(n-1, height);
     }
-    return memo[n-1];
-}
+};
 
 
-// *****more optimize version*****
-#include <bits/stdc++.h> 
-
-int frogJump(int n, vector<int> &heights)
-{
-    if(n == 0) return 0;
-
-    int prev = 0, prev2, curr;
-
-    for(int i = 1; i< n; i++){
-        int left = prev + abs(heights[i] - heights[i-1]);
+// DP -> memorization. TC = o(n). SC = o(n) + o(n)
+class Solution {
+  public:
+    int helper(int idx, vector<int>& height, vector<int>& dp){
+        if(idx == 0) return 0;
+        if(dp[idx] != -1) return dp[idx];
+        
+        int left = abs(height[idx] - height[idx-1]) + helper(idx-1, height, dp);
         int right = INT_MAX;
-
-        if(i > 1){
-            right = prev2 + abs(heights[i] - heights[i-2]);
+        
+        if(idx > 1){
+            right = abs(height[idx] - height[idx-2]) + helper(idx-2, height, dp);
         }
-        curr = min(left, right);
-        prev2 = prev;
-        prev = curr;
+        
+        dp[idx] = min(left, right);
+        return dp[idx];
     }
-    return curr;
-}
+    
+    int minCost(vector<int>& height) {
+        int n = height.size();
+        vector<int> dp(n+1, -1);
+        
+        return helper(n-1, height, dp);
+    }
+};
+
+
+// Tabularization method. TC = o(n). SC = o(n)
+
+class Solution {
+  public:
+    int minCost(vector<int>& height) {
+        int n = height.size();
+        vector<int> dp(n, -1);
+        dp[0] = 0;
+        
+        for(int i = 1; i< n; i++){
+            int left = abs(height[i] - height[i-1]) + dp[i - 1];
+            int right = INT_MAX;
+            
+            if(i > 1){
+                right = abs(height[i] - height[i-2]) + dp[i - 2];
+            }
+            
+            dp[i] = min(left, right);
+        }
+        
+        return dp[n-1];
+    }
+};
+
+
+// optimal soultion: TC = o(n), SC = o(1)
+
+class Solution {
+  public:
+    int minCost(vector<int>& height) {
+        int n = height.size();
+
+        int prev = 0, prev2 = 0;
+        
+        for(int i = 1; i< n; i++){
+            int left = abs(height[i] - height[i-1]) + prev;
+            int right = INT_MAX;
+            
+            if(i > 1){
+                right = abs(height[i] - height[i-2]) + prev2;
+            }
+            
+            int curr = min(left, right);
+            
+            // update variables
+            prev2 = prev;
+            prev = curr;
+        }
+        
+        return prev;
+    }
+};

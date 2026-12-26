@@ -13,74 +13,93 @@
 // 5
 // 11
 
-// ****using memorization technique***
 #include <bits/stdc++.h> 
 
-int solve(int idx, vector<int> &nums, vector<int> &memo){
+int helper(int idx, vector<int>& nums){
     if(idx == 0) return nums[idx];
     if(idx < 0) return 0;
-    if(memo[idx] != -1) return memo[idx];
 
-    // pick
-    int pick = nums[idx] + solve(idx-2, nums, memo);
-    int notPick = 0 + solve(idx - 1, nums, memo);
+    int pick = nums[idx] + helper(idx-2, nums);
+    int notPick = helper(idx-1, nums);
 
-    memo[idx] = max(pick, notPick);
     return max(pick, notPick);
 }
 
 int maximumNonAdjacentSum(vector<int> &nums){
     int n = nums.size();
-    vector<int> memo(n, -1);
 
-    return solve(n-1, nums, memo);
+    return helper(n-1, nums);
 }
 
-// tc = o(n) ans sc = o(n) + o(n)
 
-// ******tabulization method *******
+// Memorization: TC = o(n), SC = o(n) + o(n)
+#include <bits/stdc++.h> 
+
+int helper(int idx, vector<int>& nums, vector<int>& dp){
+    if(idx == 0) return nums[idx];
+    if(idx < 0) return 0;
+    if(dp[idx] != -1) return dp[idx];
+
+
+    int pick = nums[idx] + helper(idx-2, nums, dp);
+    int notPick = helper(idx-1, nums, dp);
+
+    dp[idx] = max(pick, notPick);
+    return dp[idx];
+}
+
+int maximumNonAdjacentSum(vector<int> &nums){
+    int n = nums.size();
+    vector<int> dp(n, -1);
+
+    return helper(n-1, nums, dp);
+}
+
+
+
+// Tabulization: TC = o(n), SC = o(n)
+
 #include <bits/stdc++.h> 
 
 int maximumNonAdjacentSum(vector<int> &nums){
     int n = nums.size();
-    int idx = n;
-    if(idx == 0) return nums[0];
-  // means that the index is 0.
-    // base case
+    vector<int> dp(n);
+    dp[0] = nums[0];
 
-    vector<int> memo(n, -1);
-    memo[0] = nums[0];
-
-    // the iteration will start from 1
     for(int i = 1; i< n; i++){
         int pick = nums[i];
-        if(i > 1) pick += memo[i-2];
-        // to avoid negative index value
+        if(i - 2 >= 0){
+            pick += dp[i-2];
+        }
 
-        int notPick = 0 + memo[i-1];
+        int notPick = dp[i-1];
 
-        memo[i] = max(pick, notPick);
+        dp[i] = max(pick, notPick);
     }
-    return memo[n-1];
+
+    return dp[n-1];
 }
 
-// more optimize method********
+
+
+// more optimize solutions: TC: O(n), SC: O(1)
 #include <bits/stdc++.h> 
 
 int maximumNonAdjacentSum(vector<int> &nums){
     int n = nums.size();
-
-    int prev = nums[0], prev2, curr;
+    int prev = nums[0];
+    int prev2 = 0;
 
     for(int i = 1; i< n; i++){
-        int pick = nums[i];
-        if(i > 1) pick += prev2;
+        int pick = nums[i] + prev2;
 
-        int notPick = 0 + prev;
+        int notPick = prev;
 
-        curr = max(pick, notPick);
+        int current = max(pick, notPick);
+
         prev2 = prev;
-        prev = curr;
+        prev = current;
     }
+
     return prev;
 }
