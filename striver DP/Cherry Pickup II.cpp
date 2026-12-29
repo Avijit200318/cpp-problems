@@ -22,78 +22,104 @@
 // Cherries taken by Robot #2, (1 + 5 + 5 + 1) = 12.
 // Total of cherries: 12 + 12 = 24.
 
-// ****normal solution*****
-
 class Solution {
 public:
-    int solve(int i, int j1, int j2, int n, int m, vector<vector<int>> &arr){
-        if(j1 < 0 || j1 >= m || j2 < 0 || j2 >= m){
-            return -1e8;
-        }
-        if(i == n-1){
-            if(j1 == j2){
-                return arr[i][j1];
-            }
-            return arr[i][j1] + arr[i][j2];
-        }
+    int helper(int i, int j1, int j2, int n, int m, vector<vector<int>>& grid){
+        // when the robot are not inside the grid
+        if(j1 < 0 || j1 >= m || j2 < 0 || j2 >= m) return -1e8;
 
-        int maxi = -1e9;
-        for(int dj1 = -1; dj1 <= 1; dj1++){
-            for(int dj2 = -1; dj2 <= 1; dj2++){
-                int value = 0;
+        // reaches at last
+        if(i == n-1){
+            // both reaches at the same destination
+            if(j1 == j2){
+                return grid[i][j1];
+            }
+            else{
+                return grid[i][j1] + grid[i][j2];
+            }
+        }
+        // base condition end--
+
+        int maxVal = 0;
+
+        // (3 x 3 conditions)
+        for(int nj1 = -1; nj1 <= 1; nj1++){
+            for(int nj2 = -1; nj2 <= 1; nj2++){
+                int newJ1 = j1 + nj1;
+                int newJ2 = j2 + nj2;
+
+                // if both of them in same position then pick the vlaue only once
                 if(j1 == j2){
-                    value += arr[i][j1];
+                    maxVal = max(maxVal, grid[i][j1] + helper(i+1, newJ1, newJ2, n, m, grid));
                 }
                 else{
-                    value += arr[i][j1] + arr[i][j2];
+                    maxVal = max(maxVal, grid[i][j1] + grid[i][j2] + helper(i+1, newJ1, newJ2, n, m, grid));
                 }
-                value += solve(i+1, j1+dj1, j2+dj2, n, m, arr);
-                maxi = max(maxi, value);
             }
         }
-        return maxi;
+
+        return maxVal;
+
     }
 
     int cherryPickup(vector<vector<int>>& grid) {
         int n = grid.size();
         int m = grid[0].size();
 
-        return solve(0, 0, m-1, n,  m, grid);
+        return helper(0, 0, m-1, n, m, grid);
+        // helper(i, j1, j2)
     }
 };
 
-// ****memorization****
+// TC = o(3^n * 3^n), SC = o(n)
+
+
+// memorization: TC = o(n^3), sc = o(n) + o(n ^ 3)
+
 class Solution {
 public:
-    int solve(int i, int j1, int j2, int n, int m, vector<vector<int>> &arr, vector<vector<vector<int>>> &dp){
-        if(j1 < 0 || j1 >= m || j2 < 0 || j2 >= m){
-            return -1e8;
-        }
-        if(i == n-1){
-            if(j1 == j2){
-                return arr[i][j1];
-            }
-            return arr[i][j1] + arr[i][j2];
-        }
+    int helper(int i, int j1, int j2, int n, int m, vector<vector<int>>& grid, vector<vector<vector<int>>>& dp){
+        // when the robot are not inside the grid
+        if(j1 < 0 || j1 >= m || j2 < 0 || j2 >= m) return -1e8;
 
+        // reaches at last
+        if(i == n-1){
+            // both reaches at the same destination
+            if(j1 == j2){
+                return grid[i][j1];
+            }
+            else{
+                return grid[i][j1] + grid[i][j2];
+            }
+        }
+        // base condition end--
         if(dp[i][j1][j2] != -1) return dp[i][j1][j2];
 
-        int maxi = -1e9;
-        for(int dj1 = -1; dj1 <= 1; dj1++){
-            for(int dj2 = -1; dj2 <= 1; dj2++){
-                int value = 0;
+
+        int maxVal = 0;
+
+        // (3 x 3 conditions)
+        for(int nj1 = -1; nj1 <= 1; nj1++){
+            for(int nj2 = -1; nj2 <= 1; nj2++){
+                int newJ1 = j1 + nj1;
+                int newJ2 = j2 + nj2;
+                int val = -1e8;
+
+                // if both of them in same position then pick the vlaue only once
                 if(j1 == j2){
-                    value += arr[i][j1];
+                    val = grid[i][j1];
                 }
                 else{
-                    value += arr[i][j1] + arr[i][j2];
+                    val = grid[i][j1] + grid[i][j2];
                 }
-                value += solve(i+1, j1+dj1, j2+dj2, n, m, arr, dp);
-                maxi = max(maxi, value);
+
+                maxVal = max(maxVal, val + helper(i+1, newJ1, newJ2, n, m, grid, dp));
             }
         }
-        dp[i][j1][j2] = maxi;
-        return maxi;
+
+        dp[i][j1][j2] = maxVal;
+        return maxVal;
+
     }
 
     int cherryPickup(vector<vector<int>>& grid) {
@@ -101,11 +127,14 @@ public:
         int m = grid[0].size();
         vector<vector<vector<int>>> dp(n, vector<vector<int>>(m, vector<int>(m, -1)));
 
-        return solve(0, 0, m-1, n,  m, grid, dp);
+        return helper(0, 0, m-1, n, m, grid, dp);
+        // helper(i, j1, j2)
     }
 };
 
-// ****tabulation******
+
+// Tabulation: tc = o(n ^ 3), SC = o(n ^ 3)
+
 class Solution {
 public:
     int cherryPickup(vector<vector<int>>& grid) {
@@ -113,93 +142,110 @@ public:
         int m = grid[0].size();
         vector<vector<vector<int>>> dp(n, vector<vector<int>>(m, vector<int>(m, 0)));
 
-        // basecase
-        for(int j1 = 0; j1< m; j1++){
+        // base condition
+        for(int j1 = 0; j1 < m; j1++){
             for(int j2 = 0; j2 < m; j2++){
+                // they end at same positioin
                 if(j1 == j2){
-                dp[n-1][j1][j2] = grid[n-1][j1];
+                    dp[n-1][j1][j2] = grid[n-1][j1];
                 }
                 else{
-                dp[n-1][j1][j2] = grid[n-1][j1] + grid[n-1][j2];
+                    dp[n-1][j1][j2] = grid[n-1][j1] + grid[n-1][j2];
                 }
             }
         }
-        
+
+
         for(int i = n-2; i>= 0; i--){
-            for(int j1 = 0; j1< m; j1++){
-                for(int j2 = 0; j2< m; j2++){
-                    int maxi = -1e8;
-                    for(int dj1 = -1; dj1 <= 1; dj1++){
-                        for(int dj2 = -1; dj2 <= 1; dj2++){
-                            int value = 0;
+            for(int j1 = 0; j1 < m; j1++){
+                for(int j2 = 0; j2 < m; j2++){
+                    // same code as dp
+                    int maxVal = 0;
+
+                    for(int nj1 = -1; nj1 <= 1; nj1++){
+                        for(int nj2 = -1; nj2 <= 1; nj2++){
+                            int newJ1 = j1 + nj1;
+                            int newJ2 = j2 + nj2;
+                            int val = -1e8;
+
                             if(j1 == j2){
-                                value += grid[i][j1];
+                                val = grid[i][j1];
                             }
                             else{
-                                value += grid[i][j1] + grid[i][j2];
+                                val = grid[i][j1] + grid[i][j2];
                             }
-                            if(j1+dj1 < m && j1+dj1 >= 0 && j2+dj2 < m && j2+dj2 >= 0){
-                            value += dp[i+1][j1+dj1][j2+dj2];
+
+                            if(newJ1 >= 0 && newJ1 < m && newJ2 >= 0 && newJ2 < m){
+                                maxVal = max(maxVal, val + dp[i+1][newJ1][newJ2]);
                             }
-                            else value += -1e8;
-                            maxi = max(maxi, value);
                         }
                     }
-                    dp[i][j1][j2] = maxi;
+
+                    dp[i][j1][j2] = maxVal;
                 }
             }
         }
 
         return dp[0][0][m-1];
+        // i starts with 0, j1 starts with 0, j2 starts with m-1
     }
 };
 
-// ****more optimize solution******
+
+// space optimization: TC = o(n ^ 3) * 9, SC = o(n ^ 2)
+
 class Solution {
 public:
     int cherryPickup(vector<vector<int>>& grid) {
         int n = grid.size();
         int m = grid[0].size();
-
         vector<vector<int>> front(m, vector<int>(m, 0));
-        vector<vector<int>> curr(m, vector<int>(m, 0));
 
-        // basecase
-        for(int j1 = 0; j1< m; j1++){
+        // base condition
+        for(int j1 = 0; j1 < m; j1++){
             for(int j2 = 0; j2 < m; j2++){
+                // they end at same positioin
                 if(j1 == j2){
-                front[j1][j2] = grid[n-1][j1];
+                    front[j1][j2] = grid[n-1][j1];
                 }
                 else{
-                front[j1][j2] = grid[n-1][j1] + grid[n-1][j2];
+                    front[j1][j2] = grid[n-1][j1] + grid[n-1][j2];
                 }
             }
         }
-        
+
+
         for(int i = n-2; i>= 0; i--){
-            for(int j1 = 0; j1< m; j1++){
-                for(int j2 = 0; j2< m; j2++){
-                    int maxi = -1e8;
-                    for(int dj1 = -1; dj1 <= 1; dj1++){
-                        for(int dj2 = -1; dj2 <= 1; dj2++){
-                            int value = 0;
+            vector<vector<int>> current(m, vector<int>(m, 0));
+            for(int j1 = 0; j1 < m; j1++){
+                for(int j2 = 0; j2 < m; j2++){
+                    // same code as dp
+                    int maxVal = 0;
+
+                    for(int nj1 = -1; nj1 <= 1; nj1++){
+                        for(int nj2 = -1; nj2 <= 1; nj2++){
+                            int newJ1 = j1 + nj1;
+                            int newJ2 = j2 + nj2;
+                            int val = -1e8;
+
                             if(j1 == j2){
-                                value += grid[i][j1];
+                                val = grid[i][j1];
                             }
                             else{
-                                value += grid[i][j1] + grid[i][j2];
+                                val = grid[i][j1] + grid[i][j2];
                             }
-                            if(j1+dj1 < m && j1+dj1 >= 0 && j2+dj2 < m && j2+dj2 >= 0){
-                            value += front[j1+dj1][j2+dj2];
+
+                            if(newJ1 >= 0 && newJ1 < m && newJ2 >= 0 && newJ2 < m){
+                                maxVal = max(maxVal, val + front[newJ1][newJ2]);
                             }
-                            else value += -1e8;
-                            maxi = max(maxi, value);
                         }
                     }
-                    curr[j1][j2] = maxi;
+
+                    current[j1][j2] = maxVal;
                 }
             }
-            front = curr;
+
+            front = current;
         }
 
         return front[0][m-1];

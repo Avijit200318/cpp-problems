@@ -20,97 +20,97 @@
 // Input: triangle = [[-10]]
 // Output: -10
 
-// ***normal recursion solution****
 class Solution {
 public:
-    int solve(int i, int j, int n, vector<vector<int>> &arr){
-        if(i == n-1){
-            return arr[i][j];
-        }
+    int helper(int i, int j, int n, vector<vector<int>>& triangle){
+        if(i == n-1) return triangle[n-1][j];
 
-        int left = arr[i][j] + solve(i+1, j, n, arr);
-        int right = arr[i][j] + solve(i+1, j+1, n, arr);
+        int down = triangle[i][j] + helper(i+1, j, n, triangle);
+        int diagonal = triangle[i][j] + helper(i+1, j+1, n, triangle);
 
-        return min(left, right);
+        return min(down, diagonal);
     }
 
     int minimumTotal(vector<vector<int>>& triangle) {
         int n = triangle.size();
 
-        return solve(0, 0, n, triangle);
+        return helper(0, 0, n, triangle);
+    }
+};
+// TC = o(2 ^ n)
+
+// Memorization: TC = o(n^2), sc = o(n) + o(n^2)
+class Solution {
+public:
+    int helper(int i, int j, int n, vector<vector<int>>& triangle, vector<vector<int>>& dp){
+        if(i == n-1) return triangle[n-1][j];
+        if(dp[i][j] != INT_MAX) return dp[i][j];
+
+        int down = triangle[i][j] + helper(i+1, j, n, triangle, dp);
+        int diagonal = triangle[i][j] + helper(i+1, j+1, n, triangle, dp);
+
+        dp[i][j] = min(down, diagonal);
+        return min(down, diagonal);
+    }
+
+    int minimumTotal(vector<vector<int>>& triangle) {
+        int n = triangle.size();
+        vector<vector<int>> dp(n, vector<int>(n, INT_MAX));
+        // triangle have -ve value also so we choose INT_MAX to get minimum value
+
+        return helper(0, 0, n, triangle, dp);
     }
 };
 
-// ****memo*****
-class Solution {
-public:
-    int solve(int i, int j, int n, vector<vector<int>> &arr, vector<vector<int>> &dp){
-        if(i == n-1){
-            return arr[i][j];
-        }
-        if(dp[i][j] != -1) return dp[i][j];
 
-        int left = arr[i][j] + solve(i+1, j, n, arr, dp);
-        int right = arr[i][j] + solve(i+1, j+1, n, arr, dp);
-
-        dp[i][j] = min(left, right);
-        return min(left, right);
-    }
-
-    int minimumTotal(vector<vector<int>>& triangle) {
-        int n = triangle.size();
-        vector<vector<int>> dp(n, vector<int> (n, -1));
-
-        return solve(0, 0, n, triangle, dp);
-    }
-};
-
-// ****tabulation******
+// Tabulation: TC = o(n ^ n), sc = o(n ^ n)
 class Solution {
 public:
     int minimumTotal(vector<vector<int>>& triangle) {
         int n = triangle.size();
-        vector<vector<int>> dp(n, vector<int>(n, 0));
+        vector<vector<int>> dp(n, vector<int>(n, INT_MAX));
 
+        // base condition
         for(int j = 0; j< n; j++){
             dp[n-1][j] = triangle[n-1][j];
         }
 
         for(int i = n-2; i>= 0; i--){
-            for(int j = i; j>= 0; j--){
-                int left = triangle[i][j] + dp[i+1][j];
-                int right = triangle[i][j] + dp[i+1][j+1];
+            for(int j = i; j >= 0; j--){
+                int down = triangle[i][j] + dp[i+1][j];
+                int diagonal = triangle[i][j] + dp[i+1][j+1];
 
-                dp[i][j] = min(left, right);
+                dp[i][j] = min(down, diagonal);
             }
         }
+
         return dp[0][0];
     }
 };
 
-// ***more optimize solution****
+// more optimization: TC = o(n ^ n), SC = o(n)
 class Solution {
 public:
     int minimumTotal(vector<vector<int>>& triangle) {
         int n = triangle.size();
-        vector<int> nextRow(n, 0);
-        // we don't need the whole 2d matrix instead of we can use only 1d array
-        // because to calculate min path we just need values from the next row
+        vector<int> front(n, INT_MAX);
 
+        // base condition
         for(int j = 0; j< n; j++){
-            nextRow[j] = triangle[n-1][j];
+            front[j] = triangle[n-1][j];
         }
 
         for(int i = n-2; i>= 0; i--){
-            vector<int> temp(n, 0);
-            for(int j = i; j>= 0; j--){
-                int left = triangle[i][j] + nextRow[j];
-                int right = triangle[i][j] + nextRow[j+1];
+            vector<int> temp(n);
+            for(int j = i; j >= 0; j--){
+                int down = triangle[i][j] + front[j];
+                int diagonal = triangle[i][j] + front[j+1];
 
-                temp[j] = min(left, right);
+                temp[j] = min(down, diagonal);
             }
-            nextRow = temp;
+            front = temp;
         }
-        return nextRow[0];
+
+        return front[0];
     }
 };
