@@ -86,18 +86,23 @@ class Solution {
 };
 
 // Tabulation: Tc = o(n ^ 2), sc = o(n ^ 2)
-// exception case
 class Solution {
   public:
     int perfectSum(vector<int>& arr, int target) {
         int n = arr.size();
         vector<vector<int>> dp(n, vector<int>(target+1, 0));
         
-        // since the condition became different because of 0 value in aray we have to change tabulation method
-        dp[0][0] = (arr[0] == 0)? 2 : 1;
+        if(arr[0] == 0){
+            dp[0][0] = 2;
+            // if the target is 0 and arr[0] == 0 then there is 2 ways
+        }
+        else{
+            dp[0][0] = 1;
+            // if only the target is 0
+        }
         
-        // we also have to check that arr[0] not 0. other wise it will overrite dp value
         if(arr[0] != 0 && arr[0] <= target) dp[0][arr[0]] = 1;
+        // and arr[0] is not 0 otherwise it will overrite the previous count is 2 conditon
         
         for(int i = 1; i< n; i++){
             for(int t = 0; t <= target; t++){
@@ -113,5 +118,44 @@ class Solution {
         }
         
         return dp[n-1][target];
+    }
+};
+
+// space optimize
+class Solution {
+  public:
+    int perfectSum(vector<int>& arr, int target) {
+        int n = arr.size();
+        vector<int> prev(target+1, 0);
+        
+        if(arr[0] == 0){
+            prev[0] = 2;
+            // if the target is 0 and arr[0] == 0 then there is 2 ways
+        }
+        else{
+            prev[0] = 1;
+            // if only the target is 0
+        }
+        
+        if(arr[0] != 0 && arr[0] <= target) prev[arr[0]] = 1;
+        
+        for(int i = 1; i< n; i++){
+            vector<int> current(target+1, 0);
+            
+            for(int t = 0; t <= target; t++){
+                int notPick = prev[t];
+                int pick = 0;
+                
+                if(t >= arr[i]){
+                    pick = prev[t-arr[i]];
+                }
+                
+                current[t] = pick + notPick;
+            }
+            
+            prev = current;
+        }
+        
+        return prev[target];
     }
 };
